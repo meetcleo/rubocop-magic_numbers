@@ -77,16 +77,15 @@ total_widget_limit = FREE_SUBSCRIPTION_WIDGET_MAX
 
 ``` ruby
 # BAD
-def over_widget_limit?(20)
+def over_widget_limit?(limit = 20)
   # ...
 end
 
 # GOOD
-def over_widget_limit?(FREE_SUBSCRIPTION_WIDGET_MAX)
+def over_widget_limit?(limit = FREE_SUBSCRIPTION_WIDGET_MAX)
   # ...
 end
 ```
-
 
 ### MagicNumbers/NoReturn
 
@@ -124,8 +123,12 @@ MagicNumbers/NoArgument:
     - 1
 MagicNumbers/NoAssignment:
   ForbiddenNumerics: All/Float/Integer # default All
+  PermittedValues: # defaults to []
+    - 0
+    - 1
+    - 3.14
 
-MagicNumbers/Default:
+MagicNumbers/NoDefault:
   ForbiddenNumerics: All/Float/Integer # default All
 
 MagicNumbers/NoReturn:
@@ -133,7 +136,51 @@ MagicNumbers/NoReturn:
   ForbiddenNumerics: All/Float/Integer # default All
 ```
 
+`MagicNumbers/NoAssignment` can be configured with `PermittedValues` when some
+assigned values do not need the same explanation as other numeric values. This
+allows configured values in local variable, instance variable, property, and
+multiple assignments. Unpermitted magic numbers are still detected:
+
+```ruby
+# Allowed when MagicNumbers/NoAssignment permits 0 and 1
+count = 0
+@total = 1
+first, second = 0, 1
+
+# Still detected as an offense
+retry_limit = 3
+first, second = 2
+first, second = 0, 2
+first, second = 2, 0
+first, second = 2, 3
+```
+
 For more information on configuring `rubocop`, please refer to the [official documentation](https://docs.rubocop.org/rubocop/configuration.html).
+
+## Rails usage
+
+If using as part of a Ruby on Rails project, you may want to add the following to your RuboCop configuration:
+
+``` YAML
+MagicNumbers/NoArgument:
+  Exclude:
+    - config/application.rb
+    - db/migrate/*.rb
+```
+
+This will prevent RuboCop from complainig about Rails version numbers in your migration files and application config.
+
+``` ruby
+module Cleo
+  class Application < Rails::Application
+    config.load_defaults 7.1 # <= here
+  end
+end
+
+# If you remove `[]` from ignored methods, you might want to add this
+class AddBankCardIdToUsers < ActiveRecord::Migration[7.1]
+end
+```
 
 ## Contributing
 

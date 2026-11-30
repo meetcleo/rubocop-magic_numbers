@@ -2,3 +2,5 @@
 .bundle
 spec
 *.gem
+.idea
+Gemfile.lock

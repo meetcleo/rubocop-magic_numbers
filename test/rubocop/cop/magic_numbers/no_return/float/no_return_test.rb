@@ -8,6 +8,8 @@ module RuboCop
     module MagicNumbers
       module Float
         class NoReturnTest < ::Minitest::Test
+          ARBITRARY_FLOAT_TO_PERMIT = 5.0
+
           def test_when_a_method_explicitly_returns_a_float
             matched_numerics(:float).each do |num|
               inspect_source(<<~RUBY)
@@ -17,7 +19,7 @@ module RuboCop
               RUBY
 
               assert_offense(
-                cop_name:,
+                cop_name: cop_name,
                 violation_message: described_class::NO_EXPLICIT_RETURN_MSG
               )
             end
@@ -34,7 +36,7 @@ module RuboCop
               RUBY
 
               assert_offense(
-                cop_name:,
+                cop_name: cop_name,
                 violation_message: described_class::NO_EXPLICIT_RETURN_MSG
               )
             end
@@ -49,7 +51,7 @@ module RuboCop
               RUBY
 
               assert_offense(
-                cop_name:,
+                cop_name: cop_name,
                 violation_message: described_class::NO_EXPLICIT_RETURN_MSG
               )
             end
@@ -66,20 +68,22 @@ module RuboCop
               RUBY
 
               assert_offense(
-                cop_name:,
+                cop_name: cop_name,
                 violation_message: described_class::NO_EXPLICIT_RETURN_MSG
               )
             end
           end
 
           def test_allows_implicit_return_of_a_float_when_config_set
-            update_config({
-                            'MagicNumbers/NoReturn' => {
-                              'Enabled' => true,
-                              'ForbiddenNumerics' => 'Float',
-                              'AllowedReturns' => ['Implicit']
-                            }
-                          })
+            @config = RuboCop::Config.new({
+                                            'MagicNumbers/NoReturn' => {
+                                              'Enabled' => true,
+                                              'ForbiddenNumerics' => 'Float',
+                                              'AllowedReturns' => ['Implicit']
+                                            }
+                                          })
+            @cop = described_class.new(config)
+
             matched_numerics(:float).each do |num|
               inspect_source(<<~RUBY)
                 def test_method
@@ -87,18 +91,20 @@ module RuboCop
                 end
               RUBY
 
-              assert_no_offenses(cop_name:)
+              assert_no_offenses(cop_name: cop_name)
             end
           end
 
           def test_allows_explicit_return_of_a_float_when_config_set
-            update_config({
-                            'MagicNumbers/NoReturn' => {
-                              'Enabled' => true,
-                              'ForbiddenNumerics' => 'Float',
-                              'AllowedReturns' => ['Explicit']
-                            }
-                          })
+            @config = RuboCop::Config.new({
+                                            'MagicNumbers/NoReturn' => {
+                                              'Enabled' => true,
+                                              'ForbiddenNumerics' => 'Float',
+                                              'AllowedReturns' => ['Explicit']
+                                            }
+                                          })
+            @cop = described_class.new(config)
+
             matched_numerics(:float).each do |num|
               inspect_source(<<~RUBY)
                 def test_method
@@ -108,8 +114,29 @@ module RuboCop
                 end
               RUBY
 
-              assert_no_offenses(cop_name:)
+              assert_no_offenses(cop_name: cop_name)
             end
+          end
+
+          def test_allows_explicit_return_of_an_integer_when_config_set
+            @config = RuboCop::Config.new({
+                                            'MagicNumbers/NoReturn' => {
+                                              'Enabled' => true,
+                                              'ForbiddenNumerics' => 'Integer',
+                                              'PermittedReturnValues' => [ARBITRARY_FLOAT_TO_PERMIT]
+                                            }
+                                          })
+            @cop = described_class.new(config)
+
+            inspect_source(<<~RUBY)
+              def test_method
+                return #{ARBITRARY_FLOAT_TO_PERMIT}
+
+                #{ARBITRARY_FLOAT_TO_PERMIT}
+              end
+            RUBY
+
+            assert_no_offenses(cop_name: cop_name)
           end
 
           private
