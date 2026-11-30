@@ -13,6 +13,7 @@ Gem::Specification.new do |s|
 
   s.files =
     Dir.glob('lib/**/*') +
+    Dir.glob('config/**/*') +
     %w[README.md]
 
   s.require_path = 'lib'
@@ -23,9 +24,11 @@ Gem::Specification.new do |s|
 
   s.homepage = 'https://github.com/Bodacious/rubocop-magic_numbers'
 
+  s.add_dependency('lint_roller', '~> 1.1')
   s.add_dependency('parser')
-  s.add_dependency('rubocop')
+  s.add_dependency('rubocop', '>= 1.72.1')
 
   s.license = 'MIT'
   s.metadata['rubygems_mfa_required'] = 'true'
+  s.metadata['default_lint_roller_plugin'] = 'RuboCop::MagicNumbers::Plugin'
 end

@@ -1,28 +1,12 @@
 # frozen_string_literal: true
 
 require 'rubocop'
-require 'rubocop/cop/cop'
-# rubocop:disable Lint/SuppressedException
-# This is only available in newer versions of the RuboCop gem
-begin
-  require 'rubocop/cop/base'
-rescue LoadError
-end
-# rubocop:enable Lint/SuppressedException
 
 module RuboCop
   module Cop
-    module MagicNumbers # rubocop:disable Style/Documentation
-      def self.best_base_class
-        if ::RuboCop::Cop.const_defined?('Base')
-          ::RuboCop::Cop::Base
-        else
-          ::RuboCop::Cop::Cop
-        end
-      end
-
+    module MagicNumbers
       # Base class for all shared behaviour between these cops
-      class Base < best_base_class
+      class Base < ::RuboCop::Cop::Base
         CONFIG_ALL = 'All'
         CONFIG_FLOAT = 'Float'
         CONFIG_INTEGER = 'Integer'

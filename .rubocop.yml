@@ -4,27 +4,13 @@ AllCops:
   TargetRubyVersion: 2.7
 
 plugins:
+  - rubocop-magic_numbers
   - rubocop-minitest
   - rubocop-rake
-
-require:
-  - rubocop-magic_numbers
 
 Naming/FileName:
   Exclude:
     - lib/rubocop-magic_numbers.rb
-
-MagicNumbers/NoArgument:
-  Enabled: true
-
-MagicNumbers/NoAssignment:
-  Enabled: true
-
-MagicNumbers/NoDefault:
-  Enabled: true
-
-MagicNumbers/NoReturn:
-  Enabled: true
 
 Metrics/BlockLength:
   Exclude:
