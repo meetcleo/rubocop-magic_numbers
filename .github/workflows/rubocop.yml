@@ -22,10 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby-version: ['3.2']
+        ruby-version: ['3.2', '3.3', '3.4', '4.0']
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
+      with:
+        # Pull requests check out a merge commit whose first parent is the base
+        # branch, so two commits are enough to diff.
+        fetch-depth: 2
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
