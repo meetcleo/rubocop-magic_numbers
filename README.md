@@ -39,7 +39,17 @@ bundle install
 
 ## Usage
 
-After installing the gem, `rubocop` should automatically detect and raise offenses for magic numbers within your code.
+Enable the plugin in your `.rubocop.yml`:
+
+```yaml
+plugins:
+  - rubocop-magic_numbers
+```
+
+`rubocop` will then detect and raise offenses for magic numbers within your code.
+
+> [!NOTE]
+> The plugin system requires RuboCop 1.72 or later. If you previously loaded this gem with `require: rubocop-magic_numbers`, move it to `plugins:` instead. See RuboCop's [plugin documentation](https://docs.rubocop.org/rubocop/latest/plugins.html) for details.
 
 The gem will detect offenses of the following sorts:
 
@@ -115,7 +125,7 @@ You can customize the behavior of the gem by adding configurations to a `.ruboco
 Here are some examples of configurations you can use:
 
 ```yaml
-require:
+plugins:
   - rubocop-magic_numbers
 
 MagicNumbers/NoArgument:

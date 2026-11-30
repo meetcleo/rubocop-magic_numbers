@@ -1,0 +1,32 @@
+MagicNumbers/NoArgument:
+  Description: 'Detects magic numbers used as method arguments.'
+  Enabled: true
+  ForbiddenNumerics: All
+  IgnoredMethods:
+    - '[]'
+  CheckArrays: true
+  CheckRanges: true
+  CheckHashes: false
+  PermittedValues: []
+
+MagicNumbers/NoAssignment:
+  Description: 'Detects magic numbers assigned to variables or properties.'
+  Enabled: true
+  ForbiddenNumerics: All
+  AllowedAssignments:
+    - class_variables
+    - global_variables
+  PermittedValues: []
+
+MagicNumbers/NoDefault:
+  Description: 'Detects magic numbers used as default argument values.'
+  Enabled: true
+  ForbiddenNumerics: All
+
+MagicNumbers/NoReturn:
+  Description: 'Detects magic numbers returned from methods or procs.'
+  Enabled: true
+  ForbiddenNumerics: All
+  AllowedReturns:
+    - None
+  PermittedReturnValues: []
