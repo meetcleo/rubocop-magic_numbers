@@ -61,6 +61,13 @@ monthly_average = total / 28 # why 28?
 monthly_average = total / FOUR_WEEK_MONTH_IN_DAYS
 ```
 
+Magic numbers are detected in any argument position:
+
+``` ruby
+# BAD
+@user.widgets_between(start_date, 20)
+```
+
 ### MagicNumbers/NoAssignment
 
 ``` ruby
