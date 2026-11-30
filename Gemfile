@@ -9,6 +9,7 @@ gemspec
 
 # Development dependencies
 gem 'byebug'
+gem 'gem-release'
 gem 'minitest'
 gem 'minitest-color'
 gem 'rake'
