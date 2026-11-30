@@ -3,7 +3,6 @@
 ![Ruby tests](https://github.com/meetcleo/rubocop-magic_numbers/actions/workflows/ruby.yml/badge.svg)
 ![RuboCop Lint](https://github.com/meetcleo/rubocop-magic_numbers/actions/workflows/rubocop.yml/badge.svg)
 
-
 `rubocop-magic_numbers` is a gem that detects the use of magic numbers within Ruby code and raises them as offenses.
 
 Magic numbers are typically integers or floats that are used within code with no descriptive context to help other developers understand what they represent. To write cleaner and more maintainable code, it is recommended to assign the numbers to constants with helpful names.
@@ -35,7 +34,7 @@ gem 'rubocop-magic_numbers', require: false, group: :development
 And then execute:
 
 ```bash
-$ bundle install
+bundle install
 ```
 
 ## Usage
@@ -74,7 +73,6 @@ total_widget_limit = FREE_SUBSCRIPTION_WIDGET_MAX
 
 ### MagicNumbers/NoDefault
 
-
 ``` ruby
 # BAD
 def over_widget_limit?(limit = 20)
@@ -88,7 +86,6 @@ end
 ```
 
 ### MagicNumbers/NoReturn
-
 
 ``` ruby
 # BAD
@@ -116,6 +113,9 @@ require:
 
 MagicNumbers/NoArgument:
   ForbiddenNumerics: All/Float/Integer # default All
+  CheckArrays: # default true
+  CheckRanges: # default true
+  CheckHashes: # default false
   IgnoredMethods:
     - '[]' # defaults to just the #[] method
   PermittedValues: # defaults to []
@@ -184,7 +184,7 @@ end
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/meetcleo/rubocop-magic_numbers. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](https://www.contributor-covenant.org/) code of conduct.
+Bug reports and pull requests are welcome on GitHub at <https://github.com/meetcleo/rubocop-magic_numbers>. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](https://www.contributor-covenant.org/) code of conduct.
 
 ## License
 

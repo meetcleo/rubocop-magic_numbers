@@ -3,9 +3,11 @@ AllCops:
   SuggestExtensions: true
   TargetRubyVersion: 2.7
 
-require:
-  - rubocop-rake
+plugins:
   - rubocop-minitest
+  - rubocop-rake
+
+require:
   - rubocop-magic_numbers
 
 Naming/FileName:
