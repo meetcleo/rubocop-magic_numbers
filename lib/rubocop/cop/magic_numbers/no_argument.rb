@@ -36,20 +36,6 @@ module RuboCop
       #
       # GOOD: Object.bottles_on_the_wall(count: DEFAULT_BOTTLE_COUNT)
       class NoArgument < RuboCop::Cop::MagicNumbers::Base
-        MAGIC_NUMBER_ARGUMENT_PATTERN = <<-PATTERN
-          (send
-            {
-              _
-              _
-              (%<illegal_scalar_pattern>s $_)
-              | # This is a union of lhs and rhs literal
-              (%<illegal_scalar_pattern>s $_)
-              _
-              _
-            }
-          )
-        PATTERN
-
         ARGUMENT_MSG = 'Do not use magic number arguments to methods'
 
         CONFIG_IGNORED_METHODS_NAME = 'IgnoredMethods'
@@ -74,12 +60,25 @@ module RuboCop
           CONFIG_CHECK_HASHES_NAME => false
         }.freeze
 
+        # A forbidden numeric literal that isn't in PermittedValues
+        def_node_matcher :magic_number?, '(#forbidden_numeric? !#permitted_value?)'
+
+        # A magic number as any argument, or as the receiver of a call with
+        # exactly one argument. The receiver case catches numbers on the left of
+        # binary operators (`10 * foo`) without flagging calls like `10.times`.
+        def_node_matcher :magic_number_argument?, <<~PATTERN
+          {
+            (send _ _ <#magic_number? ...>)
+            (send #magic_number? _ _)
+          }
+        PATTERN
+
         def cop_config
           DEFAULT_CONFIG.merge(super)
         end
 
         def on_message_send(node)
-          return unless illegal_argument?(node) || illegal_nested_argument?(node)
+          return unless illegal_argument?(node)
           return if ignored_method?(node)
 
           add_offense(node, message: ARGUMENT_MSG)
@@ -99,14 +98,7 @@ module RuboCop
         end
 
         def illegal_argument?(node)
-          captured_value = node_matches_pattern?(
-            node: node,
-            pattern: format(
-              MAGIC_NUMBER_ARGUMENT_PATTERN,
-              illegal_scalar_pattern: illegal_scalar_pattern
-            )
-          )
-          captured_value && !permitted_values.include?(captured_value)
+          magic_number_argument?(node) || illegal_nested_argument?(node)
         end
 
         # Check whether any argument is a range, hash, or array literal (as
@@ -117,7 +109,7 @@ module RuboCop
 
         def contains_illegal_number?(node)
           nested_values(node).any? do |value|
-            illegal_number?(value) || contains_illegal_number?(value)
+            magic_number?(value) || contains_illegal_number?(value)
           end
         end
 
@@ -134,11 +126,12 @@ module RuboCop
           node.hash_type? ? node.pairs.map(&:value) : node.children.compact
         end
 
-        def illegal_number?(node)
-          return false unless node.is_a?(RuboCop::AST::Node)
-          return false unless forbidden_numerics.include?(node.type)
+        def forbidden_numeric?(type)
+          forbidden_numerics.include?(type)
+        end
 
-          !permitted_values.include?(node.value)
+        def permitted_value?(value)
+          permitted_values.include?(value)
         end
 
         def permitted_values

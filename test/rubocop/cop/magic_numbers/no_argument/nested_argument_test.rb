@@ -60,6 +60,16 @@ module RuboCop
             assert_no_offenses
           end
 
+          def test_detects_nested_magic_numbers_assigned_with_square_brackets
+            ['1..10', '[1, 5]'].each do |literal|
+              inspect_source(<<~RUBY)
+                collection[:key] = #{literal}
+              RUBY
+
+              assert_argument_offense
+            end
+          end
+
           def test_allows_magic_numbers_in_ranges_when_check_ranges_disabled
             @config = build_config('CheckRanges' => false)
 
